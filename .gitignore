@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.expo/
+generated/
+expo-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+/apps/mobile/ios
+/apps/mobile/android
+.DS_Store
