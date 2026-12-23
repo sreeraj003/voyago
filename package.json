@@ -1,0 +1,31 @@
+{
+  "name": "voyago",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "env:create": "node scripts/setup.mjs",
+    "services:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "services:down": "docker compose -f infra/docker-compose.yml down",
+    "db:migrate": "pnpm --filter @voyago/api db:migrate",
+    "dev:api": "pnpm --filter @voyago/api dev",
+    "dev:mobile": "pnpm --filter @voyago/mobile start",
+    "build": "pnpm --filter @voyago/shared --filter @voyago/api build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

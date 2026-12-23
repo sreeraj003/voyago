@@ -1,0 +1,105 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("user_status")
+}
+
+enum ChallengePurpose {
+  SIGNUP
+  LOGIN
+  PASSWORD_RESET
+
+  @@map("challenge_purpose")
+}
+
+enum ChallengeChannel {
+  EMAIL
+  PHONE
+
+  @@map("challenge_channel")
+}
+
+/// A row exists only once the email or phone has been proven with a code.
+/// The migration also checks that at least one contact is set and that usernames and emails are lower case.
+model User {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  fullName        String     @map("full_name") @db.VarChar(80)
+  username        String     @unique @db.VarChar(20)
+  /// Private. Never include in a response about another person.
+  email           String?    @unique @db.VarChar(254)
+  /// Private, E.164. Never include in a response about another person.
+  phone           String?    @unique @db.VarChar(16)
+  passwordHash    String?    @map("password_hash")
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.Timestamptz(3)
+  status          UserStatus @default(ACTIVE)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions Session[]
+
+  @@map("users")
+}
+
+/// One signed-in device.
+model Session {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Each token works once. Used tokens are kept so that a replay can be recognised as theft.
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  sessionId String    @map("session_id") @db.Uuid
+  /// SHA-256 of a 256-bit random token. The token itself is never stored.
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("refresh_tokens")
+}
+
+/// A one-time code sent to an email or phone. For SIGNUP it also holds the details of the
+/// account to create, so nobody can claim an address they do not control.
+model AuthChallenge {
+  id           String           @id @default(uuid(4)) @db.Uuid
+  purpose      ChallengePurpose
+  channel      ChallengeChannel
+  destination  String           @db.VarChar(254)
+  codeHash     String           @map("code_hash") @db.Char(64)
+  attempts     Int              @default(0)
+  expiresAt    DateTime         @map("expires_at") @db.Timestamptz(3)
+  consumedAt   DateTime?        @map("consumed_at") @db.Timestamptz(3)
+  fullName     String?          @map("full_name") @db.VarChar(80)
+  username     String?          @db.VarChar(20)
+  passwordHash String?          @map("password_hash")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("auth_challenges")
+}

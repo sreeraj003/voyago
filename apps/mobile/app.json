@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Voyago",
+    "slug": "voyago",
+    "version": "0.1.0",
+    "scheme": "voyago",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": { "bundleIdentifier": "app.voyago.mobile" },
+    "android": {
+      "package": "app.voyago.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F3B3A",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      }
+    },
+    "web": { "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#0F3B3A", "image": "./assets/adaptive-icon.png", "imageWidth": 200 }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}
